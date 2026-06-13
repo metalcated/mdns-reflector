@@ -1,10 +1,13 @@
-version: "2.2"
 services:
   mdns-reflector:
     build:
       context: .
       dockerfile: Dockerfile
     image: docker.io/yuxzhu/mdns-reflector:latest
-    command: mdns-reflector -fnl info -- eth0 eth1
+    environment:
+      MDNS_REFLECTOR_FOREGROUND: "${MDNS_REFLECTOR_FOREGROUND:-true}"
+      MDNS_REFLECTOR_NO_PID_FILE: "${MDNS_REFLECTOR_NO_PID_FILE:-true}"
+      MDNS_REFLECTOR_LOG_LEVEL: "${MDNS_REFLECTOR_LOG_LEVEL:-info}"
+      MDNS_REFLECTOR_INTERFACES: "${MDNS_REFLECTOR_INTERFACES:-eth0 eth1}"
     network_mode: host
     restart: unless-stopped

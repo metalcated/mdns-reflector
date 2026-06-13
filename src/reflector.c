@@ -409,6 +409,8 @@ int run_event_loop(struct options *options) {
         log_msg(LOG_DEBUG, "kevent");
         int nevents = kevent(kq, NULL, 0, events, MAX_EVENTS, NULL);
         if (nevents == -1) {
+            if (errno == EINTR && stopping)
+                break;
             log_err(LOG_ERR, "kevent");
             goto end;
         }
@@ -416,6 +418,8 @@ int run_event_loop(struct options *options) {
         log_msg(LOG_DEBUG, "epoll_wait");
         int nevents = epoll_wait(epoll_fd, events, MAX_EVENTS, -1);
         if (nevents == -1) {
+            if (errno == EINTR && stopping)
+                break;
             log_err(LOG_ERR, "epoll_wait");
             goto end;
         }

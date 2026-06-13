@@ -7,7 +7,7 @@ After=network-online.target
 Type=simple
 EnvironmentFile=-/etc/mdns-reflector/mdns-reflector.conf
 EnvironmentFile=-/etc/mdns-reflector/conf.d/*
-ExecStart=/usr/bin/mdns-reflector -fnl $LOGGING_LEVEL $DAEMON_ARGS $INTERFACES
+ExecStart=/usr/bin/mdns-reflector -fn
 User=nobody
 Restart=on-failure
 

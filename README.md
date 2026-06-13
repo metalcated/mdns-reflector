@@ -67,19 +67,81 @@ mdns-reflector -fn eth0 eth1
 ```
 
 where `eth0` and `eth1` are the interfaces that you want to reflect mDNS for.
+You can list more than two interfaces to reflect mDNS across every interface in
+the same reflection zone:
+
+```sh
+mdns-reflector -fn eth0 eth0.10 eth0.20 eth0.30
+```
 
 Run `mdns-reflector -h` for help.
 
-Similarly, run with Docker in the foreground:
+### Environment and config file
+
+Settings can also be provided through environment variables or a simple
+`KEY=VALUE` config file. CLI interface arguments take precedence over configured
+interfaces.
 
 ```sh
-docker run --net=host yuxzhu/mdns-reflector:latest mdns-reflector -fn eth0 eth1
+MDNS_REFLECTOR_INTERFACES="eth0 eth0.10 eth0.20 eth0.30" \
+MDNS_REFLECTOR_LOG_LEVEL=info \
+mdns-reflector -fn
+```
+
+Equivalent config file:
+
+```sh
+MDNS_REFLECTOR_INTERFACES="eth0 eth0.10 eth0.20 eth0.30"
+MDNS_REFLECTOR_LOG_LEVEL=info
+```
+
+Run it with:
+
+```sh
+mdns-reflector -fn -c /etc/mdns-reflector/mdns-reflector.conf
+```
+
+Useful keys:
+
+- `MDNS_REFLECTOR_INTERFACES`: space- or comma-separated interface names. Use
+  `--` inside the value to split reflection zones.
+- `MDNS_REFLECTOR_LOG_LEVEL`: `debug`, `info`, `warning`, or `error`.
+- `MDNS_REFLECTOR_FOREGROUND`: `true` or `false`.
+- `MDNS_REFLECTOR_NO_PID_FILE`: `true` or `false`.
+- `MDNS_REFLECTOR_IP_VERSION`: `4`, `6`, or `both`.
+- `MDNS_REFLECTOR_EXTRA_OPTIONS`: additional CLI options such as `-4`.
+
+The legacy packaged service keys `INTERFACES`, `LOGGING_LEVEL`,
+`EXTRA_OPTIONS`, and `DAEMON_ARGS` are still accepted.
+
+### Docker
+
+Run with Docker in the foreground:
+
+```sh
+docker run --rm --net=host \
+  -e MDNS_REFLECTOR_FOREGROUND=true \
+  -e MDNS_REFLECTOR_NO_PID_FILE=true \
+  -e MDNS_REFLECTOR_LOG_LEVEL=info \
+  -e "MDNS_REFLECTOR_INTERFACES=eth0 eth0.10 eth0.20 eth0.30" \
+  yuxzhu/mdns-reflector:latest
 ```
 
 Or run with Docker as a daemon:
 
 ```sh
-docker run -d --restart=always --net=host yuxzhu/mdns-reflector:latest mdns-reflector -fn eth0 eth1
+docker run -d --restart=always --net=host \
+  -e MDNS_REFLECTOR_FOREGROUND=true \
+  -e MDNS_REFLECTOR_NO_PID_FILE=true \
+  -e MDNS_REFLECTOR_LOG_LEVEL=info \
+  -e "MDNS_REFLECTOR_INTERFACES=eth0 eth0.10 eth0.20 eth0.30" \
+  yuxzhu/mdns-reflector:latest
+```
+
+With the included compose file:
+
+```sh
+MDNS_REFLECTOR_INTERFACES="eth0 eth0.10 eth0.20 eth0.30" docker compose up -d
 ```
 ----
 
@@ -139,14 +201,12 @@ So, for this example you'll need two config files.
 
 `/etc/mdns-reflector/smarthomestuff.conf`:
 ```
-INTERFACES="eth_home eth_smart"
-More stuff...
+MDNS_REFLECTOR_INTERFACES="eth_home eth_smart"
 ```
 
 `/etc/mdns-reflector/printerstuff.conf`:
 ```
-INTERFACES="eth_home eth_print"
-More stuff...
+MDNS_REFLECTOR_INTERFACES="eth_home eth_print"
 ```
 
 Enabling the service of course:

@@ -13,6 +13,6 @@ RUN setcap cap_net_raw+ep build/install/usr/local/bin/mdns-reflector
 
 FROM alpine:3.14
 COPY --from=builder /usr/local/src/mdns-reflector/build/install/ /
-CMD ["/usr/local/bin/mdns-reflector", "-h"]
+CMD ["/usr/local/bin/mdns-reflector"]
 EXPOSE 5353/udp
 USER 1000

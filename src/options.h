@@ -31,6 +31,7 @@ struct options {
     bool ipv6_only;
     bool ipv4_only;
     int log_level;
+    char *interfaces_spec;
     struct reflection_zone *rz_list6, *rz_list4;
 };
 #endif //MDNS_REFLECTOR_OPTIONS_H
